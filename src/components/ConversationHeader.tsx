@@ -3,6 +3,7 @@ import type { AssistantState } from '../state/types';
 import { Brand } from './Brand';
 
 export type Source = 'mic' | 'demo';
+export type View = 'classic' | 'pixel';
 
 interface Props {
   title: string;
@@ -16,6 +17,10 @@ interface Props {
   onLanguage(tag: string): void;
   previewState: AssistantState | null;
   onPreviewState(state: AssistantState | null): void;
+  view: View;
+  onView(view: View): void;
+  /** This conversation's sound is being kept for playback. */
+  keepsAudio: boolean;
 }
 
 const STATES: (AssistantState | null)[] = [null, 'idle', 'listening', 'processing', 'speaking'];
@@ -30,12 +35,14 @@ export function ConversationHeader(p: Props) {
         {demo ? <FlaskConical size={15} aria-hidden="true" /> : <Mic size={15} aria-hidden="true" />}
         {demo ? 'Demo speech' : 'Microphone'}
       </button>
+      {p.view === 'pixel' && <button type="button" className="demo-chip px-exit" onClick={() => p.onView('classic')}>Classic view</button>}
       <div id="source-panel" popover="auto" className="demo-panel">
         <h2>{demo ? 'This session is simulated' : 'Listening to your microphone'}</h2>
         <p>
           {demo
             ? 'The conversation is a written script. Your microphone is off and nothing is recorded or sent.'
-            : 'Your browser turns speech into text. Chrome and Edge usually send the audio to Google or Microsoft to do that. This app saves no audio.'}
+            : 'Your browser turns speech into text. Chrome and Edge usually send the audio to Google or Microsoft to do that. '}
+          {!demo && (p.keepsAudio ? 'This conversation’s audio is kept in this tab so you can play it back, and is gone when you close it.' : p.view === 'pixel' ? 'The pixel interface keeps the audio in this tab for playback, until you close it.' : 'This app saves no audio.')}
         </p>
         <fieldset disabled={!p.canSwitch}>
           <legend>Speech comes from</legend>
@@ -62,6 +69,13 @@ export function ConversationHeader(p: Props) {
                 {s ? s[0]!.toUpperCase() + s.slice(1) : 'Follow session'}
               </button>
             ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Interface</legend>
+          <div className="segmented">
+            <button type="button" aria-pressed={p.view === 'classic'} onClick={() => p.onView('classic')}>Classic</button>
+            <button type="button" aria-pressed={p.view === 'pixel'} onClick={() => p.onView('pixel')}>Pixel (experiment)</button>
           </div>
         </fieldset>
       </div>

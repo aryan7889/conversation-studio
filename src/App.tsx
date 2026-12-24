@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createTape } from './audio/tape';
 import { AIAvatar } from './components/AIAvatar';
 import { ConversationControls } from './components/ConversationControls';
-import { ConversationHeader, type Source } from './components/ConversationHeader';
+import { ConversationHeader, type Source, type View } from './components/ConversationHeader';
 import { LiveTranscription } from './components/LiveTranscription';
 import { MediaPreviewModal } from './components/MediaPreviewModal';
 import { Modal } from './components/Modal';
@@ -15,7 +16,9 @@ import { browserRecognition, createSpeechEngine } from './engine/speechEngine';
 import { useConversation } from './hooks/useConversation';
 import { useRecordingClock } from './hooks/useRecordingClock';
 import { navigate, setLeaveGuard } from './router';
-import type { AssistantState } from './state/types';
+import type { AssistantState, MediaItem } from './state/types';
+
+const PixelStudio = lazy(() => import('./pixel/PixelStudio').then((m) => ({ default: m.PixelStudio })));
 
 const SpeechRecognition = browserRecognition();
 
@@ -24,18 +27,35 @@ function savedLanguage(): string {
   return LANGUAGES.find(([tag]) => tag === wanted)?.[0] ?? 'en-IN';
 }
 
-export function App() {
-  const [source, setSource] = useState<Source>(SpeechRecognition ? 'mic' : 'demo');
-  // A new source is a new conversation, so it gets fresh state.
-  return <Studio key={source} source={source} onSource={setSource} />;
+/** The experimental interface is opt-in: from the source menu, or with ?ui=pixel in the address. */
+function savedView(): View {
+  const asked = new URLSearchParams(location.search).get('ui') ?? localStorage.getItem('studio.view');
+  return asked === 'pixel' ? 'pixel' : 'classic';
 }
 
-function Studio({ source, onSource }: { source: Source; onSource(source: Source): void }) {
+export function App() {
+  const [view, setView] = useState(savedView);
+  const changeView = (next: View) => {
+    localStorage.setItem('studio.view', next);
+    if (location.search) history.replaceState(null, '', location.pathname);
+    setView(next);
+  };
+  const [source, setSource] = useState<Source>(SpeechRecognition ? 'mic' : 'demo');
+  // A new source is a new conversation, so it gets fresh state.
+  return <Studio key={source} source={source} onSource={setSource} view={view} onView={changeView} />;
+}
+
+interface StudioProps { source: Source; onSource(source: Source): void; view: View; onView(view: View): void }
+
+function Studio({ source, onSource, view, onView }: StudioProps) {
   const [language, setLanguage] = useState(savedLanguage);
   const [talkerId, setTalkerId] = useState('you');
+  const [tape] = useState(createTape);
+  const keepsAudio = useSyncExternalStore(tape.subscribe, () => !['off', 'failed'].includes(tape.get().status));
+  useEffect(() => tape.clear, [tape]);
   const [engine] = useState(() =>
     source === 'mic' && SpeechRecognition
-      ? createSpeechEngine({ language, speakerId: talkerId, createRecognition: () => new SpeechRecognition() })
+      ? createSpeechEngine({ language, speakerId: talkerId, createRecognition: () => new SpeechRecognition(), tape })
       : createMockEngine(mockScript),
   );
   const { state, actions } = useConversation(engine, source === 'mic' ? micConversation : initialConversation);
@@ -71,6 +91,7 @@ function Studio({ source, onSource }: { source: Source; onSource(source: Source)
   const reset = () => {
     pickTalker('you');
     actions.reset();
+    tape.clear();
   };
 
   const upload = (files: File[]) => {
@@ -91,44 +112,68 @@ function Studio({ source, onSource }: { source: Source; onSource(source: Source)
     line?.animate([{ backgroundColor: 'var(--ember-line)' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-out' });
   };
 
+  const start = () => {
+    // Decided once per conversation: only the pixel interface has a player, so only it keeps sound.
+    tape.begin(view === 'pixel' && !engine.simulated);
+    actions.start();
+  };
+  const end = () => { actions.end(); tape.finish(); };
+
+  // Both interfaces get the same parts, state and actions.
+  const header = (
+    <ConversationHeader
+      title={state.title}
+      source={source} micSupported={!!SpeechRecognition}
+      canSwitch={state.status === 'ready' || state.status === 'ended'} onSource={onSource}
+      language={language} languages={LANGUAGES} onLanguage={changeLanguage}
+      previewState={preview} onPreviewState={setPreview}
+      view={view} onView={onView} keepsAudio={keepsAudio}
+    />
+  );
+  const controls = {
+    status: state.status, muted: state.muted, getElapsed,
+    onStart: start, onPause: actions.pause, onResume: actions.resume,
+    onToggleMute: actions.toggleMute, onEnd: end, onReset: reset,
+  };
+  const people = {
+    participants: state.participants, activeSpeakerId: state.activeSpeakerId,
+    sessionLive: state.status === 'live', getLevel: engine.getLevel, onAdd: actions.addParticipant,
+    talkerId, onPickTalker: engine.setSpeaker && pickTalker,
+  };
+  const media = {
+    items: state.media, expanded: galleryOpen, onToggle: () => setGalleryOpen((v) => !v),
+    onUpload: upload, onRemove: actions.removeMedia, onRestore: (m: MediaItem) => actions.addMedia([m]), onOpen: setOpenMediaId,
+  };
+  const transcript = { onEdit: actions.editSegment, onOpenMedia: setOpenMediaId };
+
   return (
-    <div className="studio" data-status={state.status}>
-      <ConversationHeader
-        title={state.title}
-        source={source} micSupported={!!SpeechRecognition}
-        canSwitch={state.status === 'ready' || state.status === 'ended'} onSource={onSource}
-        language={language} languages={LANGUAGES} onLanguage={changeLanguage}
-        previewState={preview} onPreviewState={setPreview}
-      />
-      <main>
-        <div className="stage">
-          <AIAvatar state={preview ?? state.assistant} getLevel={avatarLevel} />
-          <LiveTranscription
-            state={state}
-            simulated={engine.simulated}
-            getLevel={engine.getLevel}
-            onEdit={actions.editSegment}
-            onOpenMedia={setOpenMediaId}
-            epilogue={state.status === 'ended' && <PostcardOutline state={state} durationMs={getElapsed()} />}
+    <>
+      {view === 'pixel' ? (
+        <Suspense>
+          <PixelStudio
+            state={preview ? { ...state, assistant: preview } : state} tape={tape} simulated={engine.simulated} getLevel={engine.getLevel} getElapsed={getElapsed}
+            header={header} controls={controls} people={people} media={media} transcript={transcript}
           />
+        </Suspense>
+      ) : (
+        <div className="studio" data-status={state.status}>
+          {header}
+          <main>
+            <div className="stage">
+              <AIAvatar state={preview ?? state.assistant} getLevel={avatarLevel} />
+              <LiveTranscription
+                state={state} simulated={engine.simulated} getLevel={engine.getLevel} {...transcript}
+                epilogue={state.status === 'ended' && <PostcardOutline state={state} durationMs={getElapsed()} />}
+              />
+            </div>
+            <div className="deck" data-gallery={galleryOpen}>
+              <ConversationControls {...controls} />
+              <ParticipantsPanel {...people} />
+              <SharedMediaGallery {...media} />
+            </div>
+          </main>
         </div>
-        <div className="deck" data-gallery={galleryOpen}>
-          <ConversationControls
-            status={state.status} muted={state.muted} getElapsed={getElapsed}
-            onStart={actions.start} onPause={actions.pause} onResume={actions.resume}
-            onToggleMute={actions.toggleMute} onEnd={actions.end} onReset={reset}
-          />
-          <ParticipantsPanel
-            participants={state.participants} activeSpeakerId={state.activeSpeakerId}
-            sessionLive={state.status === 'live'} getLevel={engine.getLevel} onAdd={actions.addParticipant}
-            talkerId={talkerId} onPickTalker={engine.setSpeaker && pickTalker}
-          />
-          <SharedMediaGallery
-            items={state.media} expanded={galleryOpen} onToggle={() => setGalleryOpen((v) => !v)}
-            onUpload={upload} onRemove={actions.removeMedia} onRestore={(m) => actions.addMedia([m])} onOpen={setOpenMediaId}
-          />
-        </div>
-      </main>
+      )}
       {openMediaId && (
         <MediaPreviewModal
           items={state.media} openId={openMediaId} segments={state.segments}
@@ -146,6 +191,6 @@ function Studio({ source, onSource }: { source: Source; onSource(source: Source)
           </div>
         </Modal>
       )}
-    </div>
+    </>
   );
 }

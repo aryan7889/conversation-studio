@@ -68,7 +68,22 @@
     radial-gradient(66% 62% at 56% 56%, var(--leaf) 0%, transparent 78%),
     linear-gradient(180deg, color-mix(in srgb, var(--forest) 62%, var(--green-black)) 0%, var(--forest) 16%, color-mix(in srgb, var(--forest) 24%, var(--leaf)) 58%, var(--moss) 82%, var(--forest) 100%);
 
+  /* ---------- the pixel interface: night blue under the forest palette ---------- */
+  --navy: #111827;
+  --night-top: #0c1420;
+  --night-low: #1b2b3a;
+  --tower: #14202b;
+  --tower-far: #1a2a36;
+  --frame: #2c3f49;
+  --frame-dark: #1c2a32;
+  --wood: #6b4a33;
+  --wood-dark: #3f2c22;
+  --orb: #8fc46a;
+  --orb-deep: #3f7a3c;
+  --night-room: radial-gradient(70% 60% at 30% 30%, color-mix(in srgb, var(--navy) 80%, var(--moss)) 0%, transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--navy) 55%, var(--green-black)), var(--green-black) 70%);
+
   /* ---------- type ---------- */
+  --mono: 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace;
   --display: 'Red Hat Display Variable', 'Segoe UI', system-ui, sans-serif;
   --text: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
   --w-display: 800;

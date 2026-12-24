@@ -1,6 +1,7 @@
 import type { Participant } from '../state/types';
 
-const LOOKS = [
+/** The pixel scene draws people in the same colours. */
+export const LOOKS = [
   { bg: 'var(--moss)', skin: '#d79a72', hair: '#2a1410', top: 'var(--amber)', long: true },
   { bg: 'var(--sage)', skin: '#b87a52', hair: '#17100e', top: 'var(--ember)', long: false },
   { bg: 'var(--ember-deep)', skin: '#e2ab85', hair: '#4a2415', top: 'var(--ivory)', long: true },
