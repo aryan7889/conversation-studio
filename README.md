@@ -9,6 +9,14 @@ React, TypeScript, Vite and three.js. Independent of the film tools in the paren
 Two screens (`src/router.tsx`): the landing page at `/`, and the studio at `/conversation`. When you
 host the build, send unknown paths to `index.html` so `/conversation` can be opened directly.
 
+## Design system: Forest Ember
+
+- `src/styles/tokens.css` is the only place with colour values. Both screens, the portraits and the host's
+  3D lights read from it (`src/styles/token.ts` hands tokens to three.js).
+- `src/styles/controls.css` holds the shared buttons, fields and choices. `Brand` and `StartLink` in
+  `src/components` are the one logo and the one Start Conversation button.
+- The crowd on the landing page keeps its own colours on purpose. No token touches it.
+
 ## Landing page
 
 - `src/landing/crowd/choreography.ts` holds the crowd's movement, measured from the reference clip: where
