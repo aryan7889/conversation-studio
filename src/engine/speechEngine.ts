@@ -1,4 +1,5 @@
 import type { ConversationEngine, EngineEvent } from './types.ts';
+import type { TapeInput } from '../audio/tape.ts';
 import type { LiveUtterance } from '../state/types.ts';
 
 /** The parts of the Web Speech API used here; TypeScript does not ship them. */
@@ -19,6 +20,7 @@ interface RecognitionResultEvent {
 
 /** An open microphone. */
 export interface Mic {
+  stream?: MediaStream;
   track?: MediaStreamTrack;
   getLevel(): number;
   close(): void;
@@ -29,6 +31,8 @@ interface Options {
   speakerId: string;
   createRecognition(): Recognition;
   openMic?(): Promise<Mic>;
+  /** Records the same microphone, when given one that is switched on. */
+  tape?: TapeInput;
   now?(): number;
 }
 
@@ -47,6 +51,7 @@ async function openBrowserMic(): Promise<Mic> {
   context.createMediaStreamSource(stream).connect(analyser);
   const samples = new Float32Array(analyser.fftSize);
   return {
+    stream,
     track: stream.getAudioTracks()[0],
     getLevel() {
       analyser.getFloatTimeDomainData(samples);
@@ -123,6 +128,7 @@ export function createSpeechEngine(options: Options): ConversationEngine {
       r.onresult = r.onerror = r.onend = null;
       r.abort();
     }
+    options.tape?.detach();
     mic?.close();
     mic = null;
     live = null;
@@ -147,6 +153,7 @@ export function createSpeechEngine(options: Options): ConversationEngine {
       const opened = await openMic();
       if (mine !== session) { opened.close(); return; }
       mic = opened;
+      if (opened.stream) options.tape?.attach(opened.stream, elapsed());
       listen(mine);
     } catch (error) {
       if (mine === session) fail(error instanceof Error ? error.name : '');
