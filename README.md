@@ -6,6 +6,19 @@ React, TypeScript, Vite and three.js. Independent of the film tools in the paren
     npm test           # state and engine tests
     npm run build      # typecheck and production build
 
+Two screens (`src/router.tsx`): the landing page at `/`, and the studio at `/conversation`. When you
+host the build, send unknown paths to `index.html` so `/conversation` can be opened directly.
+
+## Landing page
+
+- `src/landing/crowd/choreography.ts` holds the crowd's movement, measured from the reference clip: where
+  every head and hand is at the start, at 1.45 s and at the end, and how the push-in is timed.
+- The people are described in `scripts/crowd/cast.ts` and sculpted by `scripts/crowd/person.ts`.
+  After changing either, run `npm run crowd` to rebuild `src/landing/crowd/crowd.bin` (about 20 s).
+- In development, `crowdAt(seconds)` in the browser console freezes the crowd at one moment.
+
+## The studio
+
 Two sources, switched from the button at the top right:
 
 - **Microphone** (default where supported): real transcription through the browser's Web Speech API.
