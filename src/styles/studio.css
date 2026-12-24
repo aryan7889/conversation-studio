@@ -51,7 +51,7 @@ main { display: grid; grid-template-rows: minmax(430px, 1fr) auto; min-height: 0
 .avatar[data-phase='shown'] .avatar-canvas { opacity: 1; }
 .avatar-fallback {
   position: absolute; left: 50%; top: 48%; height: 82%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(circle at 60% 34%, var(--leaf), var(--moss) 45%, var(--forest) 85%); transition: opacity 0.8s;
+  background: radial-gradient(circle at 60% 34%, var(--steel), var(--slate) 45%, var(--midnight) 85%); transition: opacity 0.8s;
 }
 .avatar[data-phase='shown'] .avatar-fallback { opacity: 0; }
 .state-rail { position: absolute; right: var(--gutter); top: 50%; translate: 0 -50%; display: grid; gap: 10px; justify-items: end; }
@@ -137,7 +137,7 @@ main { display: grid; grid-template-rows: minmax(430px, 1fr) auto; min-height: 0
 .postcard p { font-size: 0.9rem; color: var(--on-light-2); margin-top: 4px; }
 .postcard-people { display: flex; margin: 12px 0; }
 .postcard-people span { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; border: 2px solid var(--paper); margin-right: -8px; }
-.postcard .postcard-pending { border-top: 1px dashed var(--sage); padding-top: 10px; }
+.postcard .postcard-pending { border-top: 1px dashed var(--mist); padding-top: 10px; }
 
 /* ---------- deck ---------- */
 .deck {
@@ -260,7 +260,7 @@ button.moment:hover { color: var(--ink); text-decoration: underline; text-underl
   .deck, .deck[data-gallery='true'] { grid-template-columns: 1fr; gap: 26px; }
 }
 @media (max-width: 820px) {
-  .studio { background: radial-gradient(110% 460px at 50% 210px, var(--light-forest) 0%, color-mix(in srgb, var(--forest) 42%, transparent) 50%, transparent 100%), var(--ground); }
+  .studio { background: radial-gradient(110% 460px at 50% 210px, var(--light-room) 0%, color-mix(in srgb, var(--midnight) 42%, transparent) 50%, transparent 100%), var(--ground); }
   main { grid-template-rows: auto 1fr; }
   .people-list { grid-template-columns: 1fr 1fr; }
   .stage { display: flex; flex-direction: column; }

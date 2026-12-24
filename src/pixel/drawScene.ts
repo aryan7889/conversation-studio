@@ -49,7 +49,7 @@ export function createPainter() {
   const c = (name: `--${string}`) => hex(token(name));
   const pal = {
     top: c('--night-top'), low: c('--night-low'), tower: c('--tower'), far: c('--tower-far'), frame: c('--frame'), frameDark: c('--frame-dark'),
-    wood: c('--wood'), woodDark: c('--wood-dark'), orb: c('--orb'), orbDeep: c('--orb-deep'), amber: c('--amber'), ember: c('--ember'), ivory: c('--ivory'), ground: c('--green-black'), navy: c('--navy'),
+    wood: c('--wood'), woodDark: c('--wood-dark'), orb: c('--orb'), orbDeep: c('--orb-deep'), amber: c('--amber'), ember: c('--ember'), ivory: c('--ivory'), ground: c('--night'), navy: c('--navy'),
   };
   const looks = LOOKS.map((l) => ({ ...l, skin: hex(l.skin), hair: hex(l.hair), top: l.top.startsWith('var') ? c(l.top.slice(4, -1) as `--${string}`) : hex(l.top) }));
 

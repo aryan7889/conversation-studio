@@ -63,9 +63,9 @@ export function createAvatarScene(canvas: HTMLCanvasElement, getLevel: () => num
   key.shadow.normalBias = 0.025;
   const rimR = new THREE.DirectionalLight(token('--amber'), 4.2);
   rimR.position.set(3.4, 1.4, -2.2);
-  const rimL = new THREE.DirectionalLight(token('--sage'), 3);
+  const rimL = new THREE.DirectionalLight(token('--mist'), 3);
   rimL.position.set(-3.6, 1.8, -2.4);
-  const fill = new THREE.HemisphereLight(token('--ivory'), token('--moss'), 1.0);
+  const fill = new THREE.HemisphereLight(token('--ivory'), token('--slate'), 1.0);
   scene.add(key, rimR, rimL, fill);
 
   const character = createCharacter();

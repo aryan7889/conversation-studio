@@ -9,7 +9,7 @@ React, TypeScript, Vite and three.js. Independent of the film tools in the paren
 Two screens (`src/router.tsx`): the landing page at `/`, and the studio at `/conversation`. When you
 host the build, send unknown paths to `index.html` so `/conversation` can be opened directly.
 
-## Design system: Forest Ember
+## Design system: Midnight Ember
 
 - `src/styles/tokens.css` is the only place with colour values. Both screens, the portraits and the host's
   3D lights read from it (`src/styles/token.ts` hands tokens to three.js).

@@ -1,49 +1,54 @@
-/* Forest Ember. The only file with colour values in it: every screen, portrait and 3D light reads from here. */
+/* Midnight Ember. The only file with colour values in it: every screen, portrait and 3D light reads from here. */
 :root {
   color-scheme: dark;
 
   /* ---------- palette ---------- */
-  --green-black: #101713;
-  --forest: #183b2d;
-  --moss: #294a39;
+  --night: #0c1016;
+  --midnight: #121c2e;
+  --slate: #22344e;
   --ember: #d17b4d;
   --amber: #e6ad70;
   --ivory: #f1ebdd;
 
   /* Shades made from the palette. Plain hex, because the 3D scene reads some of them too. */
-  --leaf: #3f6d4c;
-  --sage: #93b09a;
+  --steel: #385676;
+  --mist: #94a8be;
   --ember-deep: #87492c;
   --amber-deep: #8d6638;
   --danger: #a8432b;
+  /* Green stays as a small accent: portraits and finished steps. */
+  --forest: #183b2d;
+  --moss: #294a39;
+  --leaf: #3f6d4c;
+  --sage: #93b09a;
 
   /* ---------- surfaces, from the ground up ---------- */
-  --ground: var(--green-black);
-  --well: color-mix(in srgb, var(--green-black) 72%, black);
-  --surface: #17211b;
-  --raise: #1f2d25;
-  --raise-2: #2a3c32;
+  --ground: var(--night);
+  --well: color-mix(in srgb, var(--night) 72%, black);
+  --surface: #131922;
+  --raise: #1a2330;
+  --raise-2: #283546;
   --panel: linear-gradient(180deg, var(--raise), var(--surface) 55%, var(--ground));
   --glass: color-mix(in srgb, var(--surface) 84%, transparent);
   --scrim: color-mix(in srgb, var(--well) 76%, transparent);
-  --tint-1: color-mix(in srgb, var(--sage) 8%, transparent);
-  --tint-2: color-mix(in srgb, var(--sage) 14%, transparent);
-  --tint-3: color-mix(in srgb, var(--sage) 25%, transparent);
+  --tint-1: color-mix(in srgb, var(--mist) 8%, transparent);
+  --tint-2: color-mix(in srgb, var(--mist) 14%, transparent);
+  --tint-3: color-mix(in srgb, var(--mist) 25%, transparent);
   --paper: var(--ivory);
 
   /* ---------- lines ---------- */
-  --line: color-mix(in srgb, var(--sage) 16%, transparent);
-  --line-strong: color-mix(in srgb, var(--sage) 30%, transparent);
+  --line: color-mix(in srgb, var(--mist) 16%, transparent);
+  --line-strong: color-mix(in srgb, var(--mist) 30%, transparent);
   --ember-line: color-mix(in srgb, var(--ember) 55%, transparent);
 
   /* ---------- text ---------- */
   --ink: var(--ivory);
-  --ink-2: color-mix(in srgb, var(--ivory) 78%, var(--moss));
-  --ink-3: color-mix(in srgb, var(--ivory) 58%, var(--moss));
-  --on-green: color-mix(in srgb, var(--ivory) 95%, var(--leaf));
-  --on-light: var(--green-black);
-  --on-light-2: color-mix(in srgb, var(--green-black) 74%, var(--ivory));
-  --on-ember: var(--green-black);
+  --ink-2: color-mix(in srgb, var(--ivory) 78%, var(--slate));
+  --ink-3: color-mix(in srgb, var(--ivory) 58%, var(--slate));
+  --on-wall: color-mix(in srgb, var(--ivory) 95%, var(--steel));
+  --on-light: var(--night);
+  --on-light-2: color-mix(in srgb, var(--night) 74%, var(--ivory));
+  --on-ember: var(--night);
 
   /* ---------- states ---------- */
   --ember-bright: color-mix(in srgb, var(--ember) 62%, var(--amber));
@@ -59,16 +64,16 @@
   --shadow-3: 0 36px 90px color-mix(in srgb, var(--well) 80%, transparent);
   --glow: 0 6px 24px color-mix(in srgb, var(--ember) 24%, transparent);
   --glow-strong: 0 8px 32px color-mix(in srgb, var(--ember) 42%, transparent);
-  --light-forest: color-mix(in srgb, var(--forest) 92%, var(--leaf));
-  --light-amber: color-mix(in srgb, var(--amber) 13%, transparent);
+  --light-room: color-mix(in srgb, var(--midnight) 92%, var(--steel));
+  --light-amber: color-mix(in srgb, var(--ember) 15%, transparent);
   /* The studio's room. The landing page ends in it, so the next screen is already familiar. */
-  --room: radial-gradient(62% 74% at 72% 32%, var(--light-forest) 0%, color-mix(in srgb, var(--forest) 42%, transparent) 46%, transparent 80%),
+  --room: radial-gradient(62% 74% at 72% 32%, var(--light-room) 0%, color-mix(in srgb, var(--midnight) 42%, transparent) 46%, transparent 80%),
     radial-gradient(46% 42% at 4% 100%, var(--light-amber), transparent 72%), var(--ground);
   --wall: radial-gradient(48% 42% at 68% 52%, var(--light-amber), transparent 74%),
-    radial-gradient(66% 62% at 56% 56%, var(--leaf) 0%, transparent 78%),
-    linear-gradient(180deg, color-mix(in srgb, var(--forest) 62%, var(--green-black)) 0%, var(--forest) 16%, color-mix(in srgb, var(--forest) 24%, var(--leaf)) 58%, var(--moss) 82%, var(--forest) 100%);
+    radial-gradient(66% 62% at 56% 56%, var(--steel) 0%, transparent 78%),
+    linear-gradient(180deg, color-mix(in srgb, var(--midnight) 62%, var(--night)) 0%, var(--midnight) 16%, color-mix(in srgb, var(--midnight) 24%, var(--steel)) 58%, var(--slate) 82%, var(--midnight) 100%);
 
-  /* ---------- the pixel interface: night blue under the forest palette ---------- */
+  /* ---------- the pixel interface: its own night scene ---------- */
   --navy: #111827;
   --night-top: #0c1420;
   --night-low: #1b2b3a;
@@ -80,7 +85,7 @@
   --wood-dark: #3f2c22;
   --orb: #8fc46a;
   --orb-deep: #3f7a3c;
-  --night-room: radial-gradient(70% 60% at 30% 30%, color-mix(in srgb, var(--navy) 80%, var(--moss)) 0%, transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--navy) 55%, var(--green-black)), var(--green-black) 70%);
+  --night-room: radial-gradient(70% 60% at 30% 30%, color-mix(in srgb, var(--navy) 80%, var(--slate)) 0%, transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--navy) 55%, var(--night)), var(--night) 70%);
 
   /* ---------- type ---------- */
   --mono: 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace;

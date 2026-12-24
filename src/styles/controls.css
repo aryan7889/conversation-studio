@@ -33,4 +33,4 @@
 
 .field { flex: 1; display: grid; gap: 6px; font-size: var(--size-small); color: var(--ink-2); }
 .field input, .field select, .editor textarea { width: 100%; min-height: var(--control-h); padding: 0 14px; border-radius: var(--r-s); border: 1px solid var(--line-strong); background: var(--well); color: var(--ink); font-size: var(--size-body); transition: border-color var(--quick); }
-.field input:hover, .field select:hover { border-color: var(--sage); }
+.field input:hover, .field select:hover { border-color: var(--mist); }

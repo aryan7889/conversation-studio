@@ -6,7 +6,7 @@ export function createBackdrop() {
   // The shader writes screen colours directly, so the tokens go in unconverted.
   const tint = (name: `--${string}`) => ({ value: new THREE.Color().setStyle(token(name), THREE.LinearSRGBColorSpace) });
   const uniforms = {
-    uDeep: tint('--forest'), uMid: tint('--moss'), uHot: tint('--leaf'), uAmber: tint('--amber'),
+    uDeep: tint('--midnight'), uMid: tint('--slate'), uHot: tint('--steel'), uAmber: tint('--amber'),
     uTime: { value: 0 }, uLevel: { value: 0 }, uEnergy: { value: 0.4 },
     /** +1 rings travel in (listening), -1 rings travel out (speaking). */
     uFlow: { value: 0 }, uThink: { value: 0 },
@@ -30,11 +30,11 @@ export function createBackdrop() {
           c = mix(c, uHot, smoothstep(.35,1.,lit));
           c += uAmber*.16*smoothstep(.5,1.,lit);
           c *= .84 + .28*uEnergy;
-          c += uAmber*(.10+.42*uEnergy)*smoothstep(.075,.0,abs(r-R)); // the lit edge brightens with the host's energy
+          c = mix(c, uAmber, (.22+.6*uEnergy)*smoothstep(.075,.0,abs(r-R))); // the lit edge brightens with the host's energy
           float glow = exp(-max(0.,r-R)*1.55);
           float fade = smoothstep(4.6,1.8,r);
           float alpha = inside*.97 + (1.-inside)*glow*(.22+.24*uEnergy)*fade;
-          vec3 outer = mix(uMid, mix(uHot, uAmber, .35), glow);
+          vec3 outer = mix(uMid, mix(uHot, uAmber, .72), glow);
           vec3 col = mix(outer, c, inside);
           // rings
           float travel = (r-R)*2.3 + uTime*.75*uFlow;
