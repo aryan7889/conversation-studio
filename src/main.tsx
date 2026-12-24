@@ -1,8 +1,16 @@
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/red-hat-display';
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+import { CONVERSATION, usePath } from './router';
 import './styles/studio.css';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+const App = lazy(() => import('./App').then((m) => ({ default: m.App })));
+const LandingPage = lazy(() => import('./landing/LandingPage').then((m) => ({ default: m.LandingPage })));
+
+function Screens() {
+  const path = usePath().replace(/\/+$/, '');
+  return <Suspense>{path === CONVERSATION ? <App /> : <LandingPage />}</Suspense>;
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><Screens /></StrictMode>);

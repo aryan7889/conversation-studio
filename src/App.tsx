@@ -1,9 +1,10 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AIAvatar } from './components/AIAvatar';
 import { ConversationControls } from './components/ConversationControls';
 import { ConversationHeader, type Source } from './components/ConversationHeader';
 import { LiveTranscription } from './components/LiveTranscription';
 import { MediaPreviewModal } from './components/MediaPreviewModal';
+import { Modal } from './components/Modal';
 import { ParticipantsPanel } from './components/ParticipantsPanel';
 import { PostcardOutline } from './components/PostcardOutline';
 import { SharedMediaGallery } from './components/SharedMediaGallery';
@@ -13,6 +14,7 @@ import { createMockEngine, speechLevel } from './engine/mockEngine';
 import { browserRecognition, createSpeechEngine } from './engine/speechEngine';
 import { useConversation } from './hooks/useConversation';
 import { useRecordingClock } from './hooks/useRecordingClock';
+import { navigate, setLeaveGuard } from './router';
 import type { AssistantState } from './state/types';
 
 const SpeechRecognition = browserRecognition();
@@ -48,6 +50,14 @@ function Studio({ source, onSource }: { source: Source; onSource(source: Source)
   );
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [openMediaId, setOpenMediaId] = useState<string | null>(null);
+  // The transcript lives only on this screen, so ask before leaving it.
+  const [leavingTo, setLeavingTo] = useState<string | null>(null);
+  const hasConversation = state.status !== 'ready';
+  useEffect(() => {
+    if (!hasConversation) return;
+    setLeaveGuard((to) => { setLeavingTo(to); return false; });
+    return () => setLeaveGuard(null);
+  }, [hasConversation]);
 
   const changeLanguage = (tag: string) => {
     localStorage.setItem('studio.language', tag);
@@ -125,6 +135,16 @@ function Studio({ source, onSource }: { source: Source; onSource(source: Source)
           onOpen={setOpenMediaId} onClose={() => setOpenMediaId(null)}
           onRemove={actions.removeMedia} onGoToSegment={goToSegment}
         />
+      )}
+      {leavingTo && (
+        <Modal label="Leave this conversation?" className="narrow" onClose={() => setLeavingTo(null)}>
+          <h2>Leave this conversation?</h2>
+          <p>Recording stops, and the transcript and shared media on this screen are lost.</p>
+          <div className="modal-actions">
+            <button type="button" className="btn" autoFocus onClick={() => setLeavingTo(null)}>Stay here</button>
+            <button type="button" className="btn danger" onClick={() => { setLeaveGuard(null); navigate(leavingTo); }}>Leave</button>
+          </div>
+        </Modal>
       )}
     </div>
   );
