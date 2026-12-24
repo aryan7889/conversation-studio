@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { headGeometry, loft, scalpGeometry, sweep } from './shapes';
+import { token } from '../styles/token';
 
 /** Values the animation layer drives. All are eased before they get here. */
 export interface Pose {
@@ -85,7 +86,7 @@ export function createCharacter() {
   });
   const shell = new THREE.MeshPhysicalMaterial({ color: '#1d1817', roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.25 });
   const pad = new THREE.MeshStandardMaterial({ color: '#110d0c', roughness: 0.85 });
-  const ember = new THREE.MeshStandardMaterial({ color: '#ff5a2a', roughness: 0.5 });
+  const ember = new THREE.MeshStandardMaterial({ color: token('--ember'), roughness: 0.5 });
   const ring = ringMaterial();
 
   // ---- head ------------------------------------------------------------

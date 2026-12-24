@@ -3,6 +3,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { AssistantState } from '../state/types.ts';
 import { createBackdrop } from './backdrop';
 import { createCharacter, type Pose } from './character';
+import { token } from '../styles/token';
 
 export interface AvatarScene {
   setState(state: AssistantState): void;
@@ -60,11 +61,11 @@ export function createAvatarScene(canvas: HTMLCanvasElement, getLevel: () => num
   key.shadow.radius = 9;
   key.shadow.intensity = 0.62;
   key.shadow.normalBias = 0.025;
-  const rimR = new THREE.DirectionalLight('#ff4a18', 5);
+  const rimR = new THREE.DirectionalLight(token('--amber'), 4.2);
   rimR.position.set(3.4, 1.4, -2.2);
-  const rimL = new THREE.DirectionalLight('#ff8a45', 2.6);
+  const rimL = new THREE.DirectionalLight(token('--sage'), 3);
   rimL.position.set(-3.6, 1.8, -2.4);
-  const fill = new THREE.HemisphereLight('#ffd9bd', '#5a2415', 1.0);
+  const fill = new THREE.HemisphereLight(token('--ivory'), token('--moss'), 1.0);
   scene.add(key, rimR, rimL, fill);
 
   const character = createCharacter();

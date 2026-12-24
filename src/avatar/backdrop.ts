@@ -1,8 +1,12 @@
 import * as THREE from 'three';
+import { token } from '../styles/token';
 
 /** Ember disc behind the host. Its rim carries the sound; rings travel with the state. */
 export function createBackdrop() {
+  // The shader writes screen colours directly, so the tokens go in unconverted.
+  const tint = (name: `--${string}`) => ({ value: new THREE.Color().setStyle(token(name), THREE.LinearSRGBColorSpace) });
   const uniforms = {
+    uDeep: tint('--forest'), uMid: tint('--moss'), uHot: tint('--leaf'), uAmber: tint('--amber'),
     uTime: { value: 0 }, uLevel: { value: 0 }, uEnergy: { value: 0.4 },
     /** +1 rings travel in (listening), -1 rings travel out (speaking). */
     uFlow: { value: 0 }, uThink: { value: 0 },
@@ -13,7 +17,7 @@ export function createBackdrop() {
       uniforms, transparent: true, depthWrite: false,
       vertexShader: 'varying vec2 p; void main(){ p=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `
-        varying vec2 p; uniform float uTime,uLevel,uEnergy,uFlow,uThink;
+        varying vec2 p; uniform float uTime,uLevel,uEnergy,uFlow,uThink; uniform vec3 uDeep,uMid,uHot,uAmber;
         float hash(vec2 q){ return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453); }
         void main(){
           float r = length(p), a = atan(p.y,p.x);
@@ -22,20 +26,21 @@ export function createBackdrop() {
           float inside = smoothstep(R+.012,R-.012,r);
           vec2 q = p - vec2(.35,.55);
           float lit = clamp(1.-length(q)/2.35,0.,1.);
-          vec3 deep = vec3(.29,.045,.022), hot = vec3(1.,.36,.10), red = vec3(.80,.13,.045);
-          vec3 c = mix(deep, red, smoothstep(0.,.55,lit));
-          c = mix(c, hot, smoothstep(.45,1.,lit));
-          c *= .62 + .5*uEnergy;
+          vec3 c = mix(uDeep, uMid, smoothstep(0.,.5,lit));
+          c = mix(c, uHot, smoothstep(.35,1.,lit));
+          c += uAmber*.16*smoothstep(.5,1.,lit);
+          c *= .84 + .28*uEnergy;
+          c += uAmber*(.10+.42*uEnergy)*smoothstep(.075,.0,abs(r-R)); // the lit edge brightens with the host's energy
           float glow = exp(-max(0.,r-R)*1.55);
           float fade = smoothstep(4.6,1.8,r);
           float alpha = inside*.97 + (1.-inside)*glow*(.22+.24*uEnergy)*fade;
-          vec3 outer = mix(vec3(.62,.10,.03), vec3(.95,.30,.09), glow);
+          vec3 outer = mix(uMid, mix(uHot, uAmber, .35), glow);
           vec3 col = mix(outer, c, inside);
           // rings
           float travel = (r-R)*2.3 + uTime*.75*uFlow;
           float ring = smoothstep(.055,.0,abs(fract(travel)-.5)) * step(R,r) * exp(-(r-R)*1.9) * abs(uFlow) * (.10+.55*uLevel);
           float orbit = smoothstep(.013,.0,abs(r-R-.17)) * pow(fract(a/6.28318-uTime*.32),4.) * uThink;
-          col += vec3(1.,.62,.34)*(ring+orbit);
+          col += uAmber*(ring+orbit);
           alpha = max(alpha, max(ring,orbit)*.9);
           col += (hash(gl_FragCoord.xy)-.5)*.022;
           gl_FragColor = vec4(col, alpha);
@@ -53,11 +58,11 @@ export function createBackdrop() {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('size', new THREE.Float32BufferAttribute(seeds.map((s) => s.s), 1));
-  const dustUniforms = { uScale: { value: 1 }, uGlow: { value: 0.5 } };
+  const dustUniforms = { uAmber: tint('--amber'), uScale: { value: 1 }, uGlow: { value: 0.5 } };
   const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
     uniforms: dustUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: 'attribute float size; uniform float uScale; varying float s; void main(){ s=size; vec4 m=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=size*uScale/-m.z; }',
-    fragmentShader: 'uniform float uGlow; varying float s; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(1.,.55,.28, smoothstep(.5,.0,d)*uGlow*(.4+.5*s)); }',
+    fragmentShader: 'uniform float uGlow; uniform vec3 uAmber; varying float s; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(uAmber, smoothstep(.5,.0,d)*uGlow*(.4+.5*s)); }',
   }));
   dust.frustumCulled = false;
 
