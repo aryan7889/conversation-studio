@@ -40,7 +40,7 @@
   --ink: var(--ivory);
   --ink-2: color-mix(in srgb, var(--ivory) 78%, var(--moss));
   --ink-3: color-mix(in srgb, var(--ivory) 58%, var(--moss));
-  --on-green: color-mix(in srgb, var(--ivory) 88%, var(--leaf));
+  --on-green: color-mix(in srgb, var(--ivory) 95%, var(--leaf));
   --on-light: var(--green-black);
   --on-light-2: color-mix(in srgb, var(--green-black) 74%, var(--ivory));
   --on-ember: var(--green-black);
