@@ -88,7 +88,7 @@ function Studio({ source, onSource }: { source: Source; onSource(source: Source)
     setOpenMediaId(null);
     const line = document.getElementById(`segment-${id}`);
     line?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    line?.animate([{ backgroundColor: 'rgb(255 122 61 / .22)' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-out' });
+    line?.animate([{ backgroundColor: 'var(--ember-line)' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-out' });
   };
 
   return (

@@ -1,6 +1,6 @@
 import { FlaskConical, Mic } from 'lucide-react';
-import { HOME, Link } from '../router';
 import type { AssistantState } from '../state/types';
+import { Brand } from './Brand';
 
 export type Source = 'mic' | 'demo';
 
@@ -24,12 +24,7 @@ export function ConversationHeader(p: Props) {
   const demo = p.source === 'demo';
   return (
     <header className="header">
-      <Link className="brand" href={HOME} aria-label="Conversation Studio, back to the home page" title="Back to the home page">
-        <svg viewBox="0 0 28 28" aria-hidden="true">
-          <path d="M5 11v6M11 7v14M17 4v20M23 10v8" />
-        </svg>
-        <span>Conversation Studio</span>
-      </Link>
+      <Brand />
       <h1>{p.title}</h1>
       <button type="button" className="demo-chip" popoverTarget="source-panel">
         {demo ? <FlaskConical size={15} aria-hidden="true" /> : <Mic size={15} aria-hidden="true" />}

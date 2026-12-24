@@ -1,12 +1,12 @@
 import type { Participant } from '../state/types';
 
 const LOOKS = [
-  { bg: '#7a2b17', skin: '#d79a72', hair: '#2a1410', top: '#f0b45f', long: true },
-  { bg: '#4a3a30', skin: '#b87a52', hair: '#17100e', top: '#d9532c', long: false },
-  { bg: '#8a4a1c', skin: '#e2ab85', hair: '#4a2415', top: '#f4e6d6', long: true },
-  { bg: '#3b3431', skin: '#a56a45', hair: '#0f0b0a', top: '#8d7f74', long: false },
-  { bg: '#5d1f1a', skin: '#c98a62', hair: '#6d3a1c', top: '#e98d4b', long: false },
-  { bg: '#6b4a22', skin: '#8f5a3b', hair: '#1a0f0c', top: '#c23b22', long: true },
+  { bg: 'var(--moss)', skin: '#d79a72', hair: '#2a1410', top: 'var(--amber)', long: true },
+  { bg: 'var(--sage)', skin: '#b87a52', hair: '#17100e', top: 'var(--ember)', long: false },
+  { bg: 'var(--ember-deep)', skin: '#e2ab85', hair: '#4a2415', top: 'var(--ivory)', long: true },
+  { bg: 'var(--forest)', skin: '#a56a45', hair: '#0f0b0a', top: 'var(--sage)', long: false },
+  { bg: 'var(--leaf)', skin: '#c98a62', hair: '#6d3a1c', top: 'var(--ember)', long: false },
+  { bg: 'var(--amber-deep)', skin: '#8f5a3b', hair: '#1a0f0c', top: 'var(--forest)', long: true },
 ];
 
 export const PORTRAIT_COUNT = LOOKS.length;

@@ -1,14 +1,14 @@
-import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Brand } from '../components/Brand';
 import { ParticipantCard } from '../components/ParticipantCard';
 import { Portrait } from '../components/Portrait';
+import { StartLink } from '../components/StartLink';
 import { initialConversation, mockScript } from '../data/mockConversation';
 import houseboat from '../data/media/houseboat.svg';
 import station from '../data/media/station.svg';
 import teaHills from '../data/media/tea-hills.svg';
 import { speechLevel } from '../engine/mockEngine';
 import { formatDuration } from '../state/format';
-import { CONVERSATION, HOME, Link } from '../router';
 import { CrowdHero } from './CrowdHero';
 import './landing.css';
 
@@ -43,16 +43,13 @@ export function LandingPage() {
   return (
     <div className="landing">
       <header className="lp-nav">
-        <Link className="lp-brand" href={HOME}>
-          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 11v6M11 7v14M17 4v20M23 10v8" /></svg>
-          Conversation Studio
-        </Link>
+        <Brand />
         <nav aria-label="On this page">
           <a href="#together">How it works</a>
           <a href="#postcards">Postcards</a>
           <a href="#memories">Memories</a>
         </nav>
-        <Link className="lp-start" href={CONVERSATION}>Start Conversation</Link>
+        <StartLink plain />
       </header>
       <main>
         <CrowdHero />
@@ -74,7 +71,7 @@ export function LandingPage() {
           <div className="lp-text">
             <h2>Capture every perspective</h2>
             <p>The same conversation is different for each person in it. Every line keeps the name of whoever said it, so nobody’s part gets lost.</p>
-            <div className="lp-pick" role="group" aria-label="Show what one person said">
+            <div className="segmented lp-pick" role="group" aria-label="Show what one person said">
               {SPEAKERS.map((p) => (
                 <button key={p.id} type="button" aria-pressed={focus === p.id} onClick={() => setFocus(focus === p.id ? null : p.id)}>
                   <span><Portrait person={p} /></span>{p.name}
@@ -134,11 +131,11 @@ export function LandingPage() {
 
         <section className="lp-band lp-end">
           <h2>Who do you want to remember talking to?</h2>
-          <Link className="lp-cta lp-ember" href={CONVERSATION}>Start Conversation <i><ArrowRight aria-hidden="true" /></i></Link>
+          <StartLink />
         </section>
       </main>
       <footer className="lp-foot">
-        <span>Conversation Studio</span>
+        <Brand />
         <a href="#together">How it works</a><a href="#postcards">Postcards</a><a href="#memories">Memories</a>
       </footer>
     </div>

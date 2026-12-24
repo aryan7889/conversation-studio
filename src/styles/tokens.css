@@ -1,0 +1,102 @@
+/* Forest Ember. The only file with colour values in it: every screen, portrait and 3D light reads from here. */
+:root {
+  color-scheme: dark;
+
+  /* ---------- palette ---------- */
+  --green-black: #101713;
+  --forest: #183b2d;
+  --moss: #294a39;
+  --ember: #d17b4d;
+  --amber: #e6ad70;
+  --ivory: #f1ebdd;
+
+  /* Shades made from the palette. Plain hex, because the 3D scene reads some of them too. */
+  --leaf: #3f6d4c;
+  --sage: #93b09a;
+  --ember-deep: #87492c;
+  --amber-deep: #8d6638;
+  --danger: #a8432b;
+
+  /* ---------- surfaces, from the ground up ---------- */
+  --ground: var(--green-black);
+  --well: color-mix(in srgb, var(--green-black) 72%, black);
+  --surface: #17211b;
+  --raise: #1f2d25;
+  --raise-2: #2a3c32;
+  --panel: linear-gradient(180deg, var(--raise), var(--surface) 55%, var(--ground));
+  --glass: color-mix(in srgb, var(--surface) 84%, transparent);
+  --scrim: color-mix(in srgb, var(--well) 76%, transparent);
+  --tint-1: color-mix(in srgb, var(--sage) 8%, transparent);
+  --tint-2: color-mix(in srgb, var(--sage) 14%, transparent);
+  --tint-3: color-mix(in srgb, var(--sage) 25%, transparent);
+  --paper: var(--ivory);
+
+  /* ---------- lines ---------- */
+  --line: color-mix(in srgb, var(--sage) 16%, transparent);
+  --line-strong: color-mix(in srgb, var(--sage) 30%, transparent);
+  --ember-line: color-mix(in srgb, var(--ember) 55%, transparent);
+
+  /* ---------- text ---------- */
+  --ink: var(--ivory);
+  --ink-2: color-mix(in srgb, var(--ivory) 78%, var(--moss));
+  --ink-3: color-mix(in srgb, var(--ivory) 58%, var(--moss));
+  --on-green: color-mix(in srgb, var(--ivory) 88%, var(--leaf));
+  --on-light: var(--green-black);
+  --on-light-2: color-mix(in srgb, var(--green-black) 74%, var(--ivory));
+  --on-ember: var(--green-black);
+
+  /* ---------- states ---------- */
+  --ember-bright: color-mix(in srgb, var(--ember) 62%, var(--amber));
+  --ember-wash: color-mix(in srgb, var(--ember) 17%, transparent);
+  --danger-bright: color-mix(in srgb, var(--danger) 86%, var(--ivory));
+  --danger-wash: color-mix(in srgb, var(--danger) 26%, transparent);
+  --danger-ink: color-mix(in srgb, var(--danger) 36%, var(--ivory));
+  --focus: var(--amber);
+
+  /* ---------- light and shadow ---------- */
+  --shadow-1: 0 8px 24px color-mix(in srgb, var(--well) 55%, transparent);
+  --shadow-2: 0 18px 46px color-mix(in srgb, var(--well) 62%, transparent);
+  --shadow-3: 0 36px 90px color-mix(in srgb, var(--well) 80%, transparent);
+  --glow: 0 6px 24px color-mix(in srgb, var(--ember) 24%, transparent);
+  --glow-strong: 0 8px 32px color-mix(in srgb, var(--ember) 42%, transparent);
+  --light-forest: color-mix(in srgb, var(--forest) 92%, var(--leaf));
+  --light-amber: color-mix(in srgb, var(--amber) 13%, transparent);
+  /* The studio's room. The landing page ends in it, so the next screen is already familiar. */
+  --room: radial-gradient(62% 74% at 72% 32%, var(--light-forest) 0%, color-mix(in srgb, var(--forest) 42%, transparent) 46%, transparent 80%),
+    radial-gradient(46% 42% at 4% 100%, var(--light-amber), transparent 72%), var(--ground);
+  --wall: radial-gradient(48% 42% at 68% 52%, var(--light-amber), transparent 74%),
+    radial-gradient(66% 62% at 56% 56%, var(--leaf) 0%, transparent 78%),
+    linear-gradient(180deg, color-mix(in srgb, var(--forest) 62%, var(--green-black)) 0%, var(--forest) 16%, color-mix(in srgb, var(--forest) 24%, var(--leaf)) 58%, var(--moss) 82%, var(--forest) 100%);
+
+  /* ---------- type ---------- */
+  --display: 'Red Hat Display Variable', 'Segoe UI', system-ui, sans-serif;
+  --text: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --w-display: 800;
+  --w-title: 700;
+  --w-strong: 600;
+  --track-display: -0.025em;
+  --title-1: clamp(2.1rem, 4vw, 3.6rem);
+  --title-3: 1.35rem;
+  --title-4: 1.05rem;
+  --size-lead: 1.12rem;
+  --size-body: 1rem;
+  --size-small: 0.94rem;
+  --size-note: 0.875rem;
+  /* From a heading to the text under it. */
+  --heading-gap: 18px;
+
+  /* ---------- space, shape, motion ---------- */
+  --gutter: clamp(18px, 3.2vw, 52px);
+  --s-1: 6px;
+  --s-2: 12px;
+  --s-3: 18px;
+  --s-4: 24px;
+  --r-s: 12px;
+  --r-m: 16px;
+  --r-l: 28px;
+  --r-pill: 99px;
+  --control-h: 48px;
+  --control-h-small: 40px;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --quick: 0.2s;
+}
