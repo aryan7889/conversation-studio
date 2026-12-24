@@ -17,6 +17,17 @@ host the build, send unknown paths to `index.html` so `/conversation` can be ope
   `src/components` are the one logo and the one Start Conversation button.
 - The crowd on the landing page keeps its own colours on purpose. No token touches it.
 
+## Pixel interface (experiment)
+
+An optional recording screen in `src/pixel`, off by default. Turn it on from the Microphone / Demo speech menu
+(Interface), or open `/conversation?ui=pixel`; `?ui=classic` goes back. The choice is remembered.
+
+- It shows the same state and calls the same actions as the classic screen; `App.tsx` hands both the same props.
+- `phases.ts` works out the six phases from real state. Understanding and Postcards say "Not connected yet" until
+  something passes `derivePhases` a report for them.
+- `src/audio/tape.ts` records the microphone stream the speech engine has already opened, only for conversations
+  started in this interface. Audio stays in the tab's memory. `player.ts` plays it back against the transcript's times.
+
 ## Landing page
 
 - `src/landing/crowd/choreography.ts` holds the crowd's movement, measured from the reference clip: where
