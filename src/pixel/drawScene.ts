@@ -25,11 +25,11 @@ const PERSON_W = 28;
 const HEAD = {
   short: [
     '....hhhhhhhh....', '..hhhhhhhhhhhh..', '.hhhhhhhhhhhhhh.', '.hhhhhhhhhhhhhh.', '.hhhsshhhsshhhh.', '.hhsssssssssshh.', '.hssssssssssssh.',
-    '.hssbbbssbbbssh.', 'ssssssssssssssss', 'sssseesssseessss', 'ssssssssssssssss', '.ssssssssssssss.', '.sssssssdsssssc.', '..sssssddsssss..', '..ssssssssssss..', '..ssssmmmmssss..', '...ssssssssss...', '....ssssssss....',
+    '.hsbbbssssbbbsh.', 'ssssssssssssssss', 'sssweesssweessss', 'sssweesssweessss', '.ssssssssssssss.', '.sssssssdssssss.', '..sssssddsssss..', '..ssmssssssmss..', '..sssmmmmmmsss..', '...ssssssssss...', '....ssssssss....',
   ],
   long: [
     '....hhhhhhhh....', '..hhhhhhhhhhhh..', '.hhhhhhhhhhhhhh.', 'hhhhhhhhhhhhhhhh', 'hhhhhsshhhhhhhhh', 'hhhssssssshhhhhh', 'hhssssssssssshhh',
-    'hhssbbbssbbbsshh', 'hhsssssssssssshh', 'hhsseesssseesshh', 'hhsssssssssssshh', 'hhsssssssssssshh', 'hhssssssdsssschh', 'hhhssssddsssshhh', 'hhhsssssssssshhh', 'hhhsssmmmmssshhh', 'hhhhsssssssshhhh', 'hhhhhsssssshhhhh',
+    'hhsbbbssssbbbshh', 'hhsssssssssssshh', 'hhsweesssweesshh', 'hhsweesssweesshh', 'hhsssssssssssshh', 'hhsssssdsssssshh', 'hhhssssddsssshhh', 'hhhsmssssssmshhh', 'hhhssmmmmmmsshhh', 'hhhhsssssssshhhh', 'hhhhhsssssshhhhh',
   ],
 };
 
@@ -37,11 +37,11 @@ export interface Stage { w: number; h: number; shown: ScenePerson[]; xs: number[
 
 /** Seats as many people as fit, always including whoever is speaking. */
 export function stage(w: number, h: number, people: ScenePerson[], speakerId: string | null): Stage {
-  const room = Math.max(1, Math.floor((w - 8) / (PERSON_W + 2)));
+  const room = Math.max(1, Math.floor((w - 4) / PERSON_W));
   let shown = people.slice(0, room);
   const speaker = people.find((p) => p.id === speakerId);
   if (speaker && !shown.includes(speaker)) shown = [...shown.slice(0, -1), speaker];
-  const gap = Math.min(44, (w - 6) / shown.length);
+  const gap = Math.min(44, (w - 4) / shown.length);
   return { w, h, shown, xs: shown.map((_, i) => Math.round(w / 2 + (i - (shown.length - 1) / 2) * gap)), tableY: Math.round(h * 0.79) };
 }
 
@@ -105,10 +105,10 @@ export function createPainter() {
       const away = !p.connected, dim = away ? 0.78 : speaking || !st.speakerId ? 0 : 0.26;
       const ink = (color: Rgb) => mix(color, away ? pal.frameDark : pal.navy, dim);
       const y = tableY - 35 + (away ? 0 : nod);
-      if (speaking) glow(x, y + 12, 23, pal.amber, 0.24);
+      if (speaking) glow(x, y + 12, 23, pal.amber, 0.18);
       // shoulders
       const top = ink(look.top), shade = mix(top, pal.navy, 0.35);
-      box(x - 9, y + 20, 18, 3, top); box(x - 12, y + 22, 24, 4, top); box(x - 13, y + 25, 26, 14, top); box(x + 6, y + 24, 7, 15, shade); box(x - 9, y + 28, 1, 11, shade);
+      box(x - 9, y + 20, 18, 3, top); box(x - 12, y + 22, 24, 4, top); box(x - 13, y + 25, 26, 14, top); box(x + 9, y + 24, 4, 15, shade); box(x - 9, y + 28, 1, 11, shade);
       box(x - 3, y + 17, 6, 5, mix(ink(look.skin), pal.navy, 0.3));
       if (look.long) { box(x - 9, y + 14, 4, 11, ink(look.hair)); box(x + 5, y + 14, 4, 11, ink(look.hair)); }
       const blink = !away && chance(seat, Math.floor(t * 5)) > 0.965, open = speaking && st.level > 0.22;
@@ -117,7 +117,8 @@ export function createPainter() {
         const lit = k > 10 ? 0.24 : k < 3 ? -0.08 : 0;
         let color = ch === 'h' ? look.hair : look.skin;
         if (ch === 'h' && r < 3 && k > 3 && k < 9) color = mix(color, look.skin, 0.16);
-        if (ch === 'b') color = mix(look.hair, look.skin, 0.2);
+        if (ch === 'b') color = mix(look.hair, look.skin, 0.42);
+        if (ch === 'w') color = away || blink ? mix(look.skin, look.hair, 0.3) : pal.ivory;
         if (ch === 'd') color = mix(look.skin, look.hair, 0.28);
         if (ch === 'e') color = away ? mix(look.skin, look.hair, 0.4) : blink ? mix(look.skin, look.hair, 0.5) : pal.ground;
         if (ch === 'm') color = open ? pal.ground : mix(look.skin, look.hair, 0.55);
@@ -133,7 +134,7 @@ export function createPainter() {
       const busy = st.host === 'processing' ? 0.5 + 0.5 * Math.sin(t * 5) : st.host === 'speaking' ? 0.4 + st.level * 0.6 : st.host === 'listening' ? 0.45 + 0.1 * Math.sin(t * 2) : 0.12;
       box(x - 14, y + 5, 28, 9, pal.frameDark); box(x - 14, y + 5, 28, 1, pal.frame); box(x - 14, y + 13, 28, 1, pal.ground);
       glow(x, y - 1, 15, pal.orb, 0.12 + busy * 0.28);
-      for (let dy = -6; dy <= 6; dy++) { const half = Math.floor(Math.sqrt(43 - dy * dy)); for (let k = -half; k < half; k++) box(x + k, y - 1 + dy, 1, 1, mix(mix(pal.orbDeep, pal.ground, 0.45 * (1 - busy)), pal.orb, Math.max(0, Math.min(1, (-(k + dy) / 9 + 0.35) * (0.45 + busy))))); }
+      for (let dy = -6; dy <= 6; dy++) { const half = Math.floor(Math.sqrt(41 - dy * dy)); for (let k = -half; k <= half; k++) box(x + k, y - 1 + dy, 1, 1, mix(mix(pal.orbDeep, pal.ground, 0.45 * (1 - busy)), pal.orb, Math.max(0, Math.min(1, (-(k + dy) / 9 + 0.35) * (0.45 + busy))))); }
       box(x - 3, y - 5, 2, 1, pal.ivory, 0.8);
       const lampOn = st.lamp === 'on' && !st.muted, color = st.lamp === 'off' || st.muted ? pal.frame : st.lamp === 'paused' ? pal.amber : pal.ember;
       if (lampOn) glow(x + 10, y + 9, 8, pal.ember, 0.35 + 0.15 * Math.sin(t * 3));

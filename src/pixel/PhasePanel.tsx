@@ -41,7 +41,7 @@ export function PhasePanel({ phase, state, tape, simulated, durationMs }: Props)
         <ul className="px-facts">
           <Fact ok={segments.length > 0} title={`${count(segments.length, 'line')}, ${count(words, 'word')}`}>{simulated ? 'From the demo script.' : 'Written while you spoke.'}</Fact>
           {tape.status === 'saving' && <Fact title={`Audio, ${tape.saved} of ${tape.total} saved`}>This takes a moment.</Fact>}
-          {tape.status === 'ready' && <Fact ok title={`Audio, ${formatDuration(tape.clips.reduce((n, c) => n + c.durationMs, 0))}`}>{(kept / 1_048_576).toFixed(1)} MB in this tab{tape.clips.length > 1 && `, in ${tape.clips.length} parts around the pauses`}.</Fact>}
+          {tape.status === 'ready' && <Fact ok title={`Audio, ${formatDuration(tape.clips.reduce((n, c) => n + c.durationMs, 0))}`}>{kept < 1_048_576 ? `${Math.ceil(kept / 1024)} KB` : `${(kept / 1_048_576).toFixed(1)} MB`} in this tab{tape.clips.length > 1 && `, in ${tape.clips.length} parts around the pauses`}.</Fact>}
           {tape.status === 'failed' && <Fact bad title="Audio could not be kept">Your browser stopped it. The transcript is not affected.</Fact>}
           {tape.status === 'empty' && <Fact title="No audio">The microphone was never open.</Fact>}
           {tape.status === 'off' && <Fact title="No audio">{simulated ? 'The demo has no sound.' : 'This conversation started in the classic interface, which keeps none.'}</Fact>}

@@ -48,7 +48,7 @@ export function PlaybackBar({ player, at, totalMs, segments, overview }: Props) 
       <div className="px-play-row">
         <button type="button" className="ctl" aria-label="Previous line" title="Previous line" disabled={!starts.length} onClick={() => player.seek(previous)}><SkipBack size={19} aria-hidden="true" /></button>
         <button type="button" className="btn primary" onClick={at.playing ? player.pause : player.play}>
-          {at.playing ? <Pause size={19} aria-hidden="true" /> : <Play size={19} aria-hidden="true" />}<span>{at.playing ? 'Pause playback' : 'Play recording'}</span>
+          {at.playing ? <Pause size={19} aria-hidden="true" /> : <Play size={19} aria-hidden="true" />}<span>{at.playing ? <>Pause<small> playback</small></> : <>Play<small> recording</small></>}</span>
         </button>
         <button type="button" className="ctl" aria-label="Next line" title="Next line" disabled={next === undefined} onClick={() => player.seek(next!)}><SkipForward size={19} aria-hidden="true" /></button>
         <span className="px-time"><strong>{formatDuration(at.positionMs)}</strong> / {formatDuration(totalMs)}</span>
